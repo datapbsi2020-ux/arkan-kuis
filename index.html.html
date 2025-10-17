@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arkan Kuis</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/flag-icon-css/3.5.0/css/flag-icon.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: #333;
+        }
+
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #4CAF50;
+            font-weight: 700;
+            font-size: 2.2em;
+        }
+
+        h2 {
+            font-weight: 600;
+        }
+
+        input[type="text"] {
+            width: 80%;
+            padding: 12px;
+            margin: 20px 0;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+            transition: background-color 0.3s, transform 0.2s;
+            margin: 5px;
+        }
+
+        button:hover {
+            background-color: #45a049;
+            transform: translateY(-2px);
+        }
+
+        #quiz-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-weight: 600;
+            font-size: 18px;
+        }
+
+        #flag-container {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        #flag-container span {
+            font-size: 120px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+            border-radius: 5px;
+        }
+
+        #options-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .option-btn {
+            background-color: #008CBA;
+            width: 100%;
+        }
+
+        .option-btn:hover {
+            background-color: #007B9A;
+        }
+
+        .option-btn.correct {
+            background-color: #4CAF50;
+        }
+
+        .option-btn.wrong {
+            background-color: #f44336;
+        }
+
+        #feedback {
+            margin-top: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            min-height: 25px;
+        }
+
+        #result-summary {
+            font-size: 4em;
+            font-weight: 700;
+            color: #4CAF50;
+        }
+
+        #whatsapp-button {
+            background-color: #25D366;
+        }
+
+        #whatsapp-button:hover {
+            background-color: #1EBE57;
+        }
+
+        #restart-button {
+            background-color: #f44336;
+        }
+        #restart-button:hover {
+            background-color: #d32f2f;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="start-screen" class="container">
+        <h1>Arkan Kuis</h1>
+        <p>Uji pengetahuanmu tentang bendera 195 negara di dunia!</p>
+        <input type="text" id="name-input" placeholder="Masukkan nama Anda...">
+        <button id="start-button">Mulai Kuis</button>
+    </div>
+
+    <div id="quiz-screen" class="container" style="display:none;">
+        <div id="quiz-header">
+            <span id="question-counter">Soal 1/40</span>
+            <span id="score-counter">Skor: 0</span>
+        </div>
+        <div id="flag-container">
+            </div>
+        <div id="options-container">
+            </div>
+        <div id="feedback"></div>
+    </div>
+
+    <div id="score-screen" class="container" style="display:none;">
+        <h1>Kuis Selesai!</h1>
+        <h2 id="final-score-text"></h2>
+        <p id="result-summary"></p>
+        <button id="whatsapp-button">Kirim Nilai ke WhatsApp</button>
+        <button id="restart-button">Coba Lagi</button>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- DATABASE NEGARA (Total 195 Negara) ---
+            const countries = [
+                { code: 'AF', name: 'Afghanistan' }, { code: 'AL', name: 'Albania' }, { code: 'DZ', name: 'Algeria' },
+                { code: 'AD', name: 'Andorra' }, { code: 'AO', name: 'Angola' }, { code: 'AG', name: 'Antigua and Barbuda' },
+                { code: 'AR', name: 'Argentina' }, { code: 'AM', name: 'Armenia' }, { code: 'AU', name: 'Australia' },
+                { code: 'AT', name: 'Austria' }, { code: 'AZ', name: 'Azerbaijan' }, { code: 'BS', name: 'Bahamas' },
+                { code: 'BH', name: 'Bahrain' }, { code: 'BD', name: 'Bangladesh' }, { code: 'BB', name: 'Barbados' },
+                { code: 'BY', name: 'Belarus' }, { code: 'BE', name: 'Belgium' }, { code: 'BZ', name: 'Belize' },
+                { code: 'BJ', name: 'Benin' }, { code: 'BT', name: 'Bhutan' }, { code: 'BO', name: 'Bolivia' },
+                { code: 'BA', name: 'Bosnia and Herzegovina' }, { code: 'BW', name: 'Botswana' }, { code: 'BR', name: 'Brazil' },
+                { code: 'BN', name: 'Brunei' }, { code: 'BG', name: 'Bulgaria' }, { code: 'BF', name: 'Burkina Faso' },
+                { code: 'BI', name: 'Burundi' }, { code: 'CV', name: 'Cabo Verde' }, { code: 'KH', name: 'Cambodia' },
+                { code: 'CM', name: 'Cameroon' }, { code: 'CA', name: 'Canada' }, { code: 'CF', name: 'Central African Republic' },
+                { code: 'TD', name: 'Chad' }, { code: 'CL', name: 'Chile' }, { code: 'CN', name: 'China' },
+                { code: 'CO', name: 'Colombia' }, { code: 'KM', name: 'Comoros' }, { code: 'CG', name: 'Congo' },
+                { code: 'CR', name: 'Costa Rica' }, { code: 'CI', name: 'Côte d\'Ivoire' }, { code: 'HR', name: 'Croatia' },
+                { code: 'CU', name: 'Cuba' }, { code: 'CY', name: 'Cyprus' }, { code: 'CZ', name: 'Czechia' },
+                { code: 'CD', name: 'DR Congo' }, { code: 'DK', name: 'Denmark' }, { code: 'DJ', name: 'Djibouti' },
+                { code: 'DM', name: 'Dominica' }, { code: 'DO', name: 'Dominican Republic' }, { code: 'EC', name: 'Ecuador' },
+                { code: 'EG', name: 'Egypt' }, { code: 'SV', name: 'El Salvador' }, { code: 'GQ', name: 'Equatorial Guinea' },
+                { code: 'ER', name: 'Eritrea' }, { code: 'EE', name: 'Estonia' }, { code: 'SZ', name: 'Eswatini' },
+                { code: 'ET', name: 'Ethiopia' }, { code: 'FJ', name: 'Fiji' }, { code: 'FI', name: 'Finland' },
+                { code: 'FR', name: 'France' }, { code: 'GA', name: 'Gabon' }, { code: 'GM', name: 'Gambia' },
+                { code: 'GE', name: 'Georgia' }, { code: 'DE', name: 'Germany' }, { code: 'GH', name: 'Ghana' },
+                { code: 'GR', name: 'Greece' }, { code: 'GD', name: 'Grenada' }, { code: 'GT', name: 'Guatemala' },
+                { code: 'GN', name: 'Guinea' }, { code: 'GW', name: 'Guinea-Bissau' }, { code: 'GY', name: 'Guyana' },
+                { code: 'HT', name: 'Haiti' }, { code: 'HN', name: 'Honduras' }, { code: 'HU', name: 'Hungary' },
+                { code: 'IS', name: 'Iceland' }, { code: 'IN', name: 'India' }, { code: 'ID', name: 'Indonesia' },
+                { code: 'IR', name: 'Iran' }, { code: 'IQ', name: 'Iraq' }, { code: 'IE', name: 'Ireland' },
+                { code: 'IL', name: 'Israel' }, { code: 'IT', name: 'Italy' }, { code: 'JM', name: 'Jamaica' },
+                { code: 'JP', name: 'Japan' }, { code: 'JO', name: 'Jordan' }, { code: 'KZ', name: 'Kazakhstan' },
+                { code: 'KE', name: 'Kenya' }, { code: 'KI', name: 'Kiribati' }, { code: 'KW', name: 'Kuwait' },
+                { code: 'KG', name: 'Kyrgyzstan' }, { code: 'LA', name: 'Laos' }, { code: 'LV', name: 'Latvia' },
+                { code: 'LB', name: 'Lebanon' }, { code: 'LS', name: 'Lesotho' }, { code: 'LR', name: 'Liberia' },
+                { code: 'LY', name: 'Libya' }, { code: 'LI', name: 'Liechtenstein' }, { code: 'LT', name: 'Lithuania' },
+                { code: 'LU', name: 'Luxembourg' }, { code: 'MG', name: 'Madagascar' }, { code: 'MW', name: 'Malawi' },
+                { code: 'MY', name: 'Malaysia' }, { code: 'MV', name: 'Maldives' }, { code: 'ML', name: 'Mali' },
+                { code: 'MT', name: 'Malta' }, { code: 'MH', name: 'Marshall Islands' }, { code: 'MR', name: 'Mauritania' },
+                { code: 'MU', name: 'Mauritius' }, { code: 'MX', name: 'Mexico' }, { code: 'FM', name: 'Micronesia' },
+                { code: 'MD', name: 'Moldova' }, { code: 'MC', name: 'Monaco' }, { code: 'MN', name: 'Mongolia' },
+                { code: 'ME', name: 'Montenegro' }, { code: 'MA', name: 'Morocco' }, { code: 'MZ', name: 'Mozambique' },
+                { code: 'MM', name: 'Myanmar' }, { code: 'NA', name: 'Namibia' }, { code: 'NR', name: 'Nauru' },
+                { code: 'NP', name: 'Nepal' }, { code: 'NL', name: 'Netherlands' }, { code: 'NZ', name: 'New Zealand' },
+                { code: 'NI', name: 'Nicaragua' }, { code: 'NE', name: 'Niger' }, { code: 'NG', name: 'Nigeria' },
+                { code: 'KP', name: 'North Korea' }, { code: 'MK', name: 'North Macedonia' }, { code: 'NO', name: 'Norway' },
+                { code: 'OM', name: 'Oman' }, { code: 'PK', name: 'Pakistan' }, { code: 'PW', name: 'Palau' },
+                { code: 'PA', name: 'Panama' }, { code: 'PG', name: 'Papua New Guinea' }, { code: 'PY', name: 'Paraguay' },
+                { code: 'PE', name: 'Peru' }, { code: 'PH', name: 'Philippines' }, { code: 'PL', name: 'Poland' },
+                { code: 'PT', name: 'Portugal' }, { code: 'QA', name: 'Qatar' }, { code: 'RO', name: 'Romania' },
+                { code: 'RU', name: 'Russia' }, { code: 'RW', name: 'Rwanda' }, { code: 'KN', name: 'Saint Kitts and Nevis' },
+                { code: 'LC', name: 'Saint Lucia' }, { code: 'VC', name: 'Saint Vincent and the Grenadines' }, { code: 'WS', name: 'Samoa' },
+                { code: 'SM', name: 'San Marino' }, { code: 'ST', name: 'Sao Tome and Principe' }, { code: 'SA', name: 'Saudi Arabia' },
+                { code: 'SN', name: 'Senegal' }, { code: 'RS', name: 'Serbia' }, { code: 'SC', name: 'Seychelles' },
+                { code: 'SL', name: 'Sierra Leone' }, { code: 'SG', 'name': 'Singapore' }, { code: 'SK', name: 'Slovakia' },
+                { code: 'SI', name: 'Slovenia' }, { code: 'SB', name: 'Solomon Islands' }, { code: 'SO', name: 'Somalia' },
+                { code: 'ZA', name: 'South Africa' }, { code: 'KR', name: 'South Korea' }, { code: 'SS', name: 'South Sudan' },
+                { code: 'ES', name: 'Spain' }, { code: 'LK', name: 'Sri Lanka' }, { code: 'SD', name: 'Sudan' },
+                { code: 'SR', name: 'Suriname' }, { code: 'SE', name: 'Sweden' }, { code: 'CH', name: 'Switzerland' },
+                { code: 'SY', name: 'Syria' }, { code: 'TW', name: 'Taiwan' }, { code: 'TJ', name: 'Tajikistan' },
+                { code: 'TZ', name: 'Tanzania' }, { code: 'TH', name: 'Thailand' }, { code: 'TL', name: 'Timor-Leste' },
+                { code: 'TG', name: 'Togo' }, { code: 'TO', name: 'Tonga' }, { code: 'TT', name: 'Trinidad and Tobago' },
+                { code: 'TN', name: 'Tunisia' }, { code: 'TR', name: 'Turkey' }, { code: 'TM', name: 'Turkmenistan' },
+                { code: 'TV', name: 'Tuvalu' }, { code: 'UG', name: 'Uganda' }, { code: 'UA', name: 'Ukraine' },
+                { code: 'AE', name: 'United Arab Emirates' }, { code: 'GB', name: 'United Kingdom' }, { code: 'US', name: 'United States' },
+                { code: 'UY', name: 'Uruguay' }, { code: 'UZ', name: 'Uzbekistan' }, { code: 'VU', name: 'Vanuatu' },
+                { code: 'VA', name: 'Vatican City' }, { code: 'VE', name: 'Venezuela' }, { code: 'VN', name: 'Vietnam' },
+                { code: 'YE', name: 'Yemen' }, { code: 'ZM', name: 'Zambia' }, { code: 'ZW', name: 'Zimbabwe' }
+            ];
+
+            const TOTAL_QUESTIONS = 40;
+
+            let userName = "";
+            let score = 0;
+            let currentQuestionIndex = 0;
+            let shuffledQuestions = [];
+
+            const startScreen = document.getElementById('start-screen');
+            const quizScreen = document.getElementById('quiz-screen');
+            const scoreScreen = document.getElementById('score-screen');
+
+            const nameInput = document.getElementById('name-input');
+            const startButton = document.getElementById('start-button');
+            
+            const questionCounter = document.getElementById('question-counter');
+            const scoreCounter = document.getElementById('score-counter');
+            const flagContainer = document.getElementById('flag-container');
+            const optionsContainer = document.getElementById('options-container');
+            const feedback = document.getElementById('feedback');
+
+            const finalScoreText = document.getElementById('final-score-text');
+            const resultSummary = document.getElementById('result-summary');
+            const whatsappButton = document.getElementById('whatsapp-button');
+            const restartButton = document.getElementById('restart-button');
+            
+            startButton.addEventListener('click', startGame);
+            restartButton.addEventListener('click', () => location.reload());
+            whatsappButton.addEventListener('click', sendToWhatsApp);
+
+            function startGame() {
+                userName = nameInput.value.trim();
+                if (userName === "") {
+                    alert("Silakan masukkan nama Anda terlebih dahulu!");
+                    return;
+                }
+
+                startScreen.style.display = 'none';
+                quizScreen.style.display = 'block';
+
+                shuffledQuestions = countries.sort(() => 0.5 - Math.random()).slice(0, TOTAL_QUESTIONS);
+                
+                currentQuestionIndex = 0;
+                score = 0;
+                updateScoreDisplay();
+                loadQuestion();
+            }
+
+            function loadQuestion() {
+                if (currentQuestionIndex >= TOTAL_QUESTIONS) {
+                    showScore();
+                    return;
+                }
+
+                feedback.textContent = "";
+                optionsContainer.innerHTML = "";
+                questionCounter.textContent = `Soal ${currentQuestionIndex + 1}/${TOTAL_QUESTIONS}`;
+
+                const currentQuestion = shuffledQuestions[currentQuestionIndex];
+                
+                flagContainer.innerHTML = `<span class="flag-icon flag-icon-${currentQuestion.code.toLowerCase()}"></span>`;
+
+                const options = [currentQuestion];
+                while (options.length < 4) {
+                    const randomCountry = countries[Math.floor(Math.random() * countries.length)];
+                    if (!options.some(opt => opt.code === randomCountry.code)) {
+                        options.push(randomCountry);
+                    }
+                }
+
+                const shuffledOptions = options.sort(() => 0.5 - Math.random());
+
+                shuffledOptions.forEach(option => {
+                    const button = document.createElement('button');
+                    button.textContent = option.name;
+                    button.classList.add('option-btn');
+                    button.onclick = () => selectAnswer(button, option.code === currentQuestion.code);
+                    optionsContainer.appendChild(button);
+                });
+            }
+
+            function selectAnswer(button, isCorrect) {
+                document.querySelectorAll('.option-btn').forEach(btn => btn.disabled = true);
+
+                if (isCorrect) {
+                    score++;
+                    button.classList.add('correct');
+                    feedback.textContent = "Jawaban Benar!";
+                    feedback.style.color = "#4CAF50";
+                } else {
+                    button.classList.add('wrong');
+                    feedback.textContent = "Jawaban Salah!";
+                    feedback.style.color = "#f44336";
+                    document.querySelectorAll('.option-btn').forEach(btn => {
+                        if(shuffledQuestions[currentQuestionIndex].name === btn.textContent) {
+                            btn.classList.add('correct');
+                        }
+                    });
+                }
+                
+                updateScoreDisplay();
+
+                setTimeout(() => {
+                    currentQuestionIndex++;
+                    loadQuestion();
+                }, 1500);
+            }
+
+            function showScore() {
+                quizScreen.style.display = 'none';
+                scoreScreen.style.display = 'block';
+
+                const finalScore = (score / TOTAL_QUESTIONS) * 100;
+                finalScoreText.textContent = `${userName}, Nilai Akhir Anda:`;
+                resultSummary.textContent = `${finalScore.toFixed(0)}`;
+            }
+
+            function sendToWhatsApp() {
+                const phone = "6289668098244";
+                const finalScore = (score / TOTAL_QUESTIONS) * 100;
+
+                const message = `Halo, saya ${userName} telah menyelesaikan Arkan Kuis.\n\n` +
+                                `- Jawaban Benar: ${score} dari ${TOTAL_QUESTIONS}\n` +
+                                `- Nilai Akhir: ${finalScore.toFixed(0)}`;
+                
+                const whatsappURL = `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(message)}`;
+                
+                window.open(whatsappURL, '_blank');
+            }
+
+            function updateScoreDisplay() {
+                scoreCounter.textContent = `Skor: ${score}`;
+            }
+        });
+    </script>
+</body>
+</html>
